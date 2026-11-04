@@ -163,6 +163,39 @@ const serviceBackdrop = document.querySelector('#service-backdrop');
 const serviceFrame = document.querySelector('#service-frame');
 const mobileServiceLayout = window.matchMedia('(max-width: 700px)');
 
+const legalDialog = document.querySelector('#legal-dialog');
+const legalDialogTitle = document.querySelector('#legal-dialog-title');
+const legalDialogClose = document.querySelector('#legal-dialog-close');
+const legalDialogBackdrop = document.querySelector('.legal-dialog-backdrop');
+const legalDialogCard = document.querySelector('.legal-dialog-card');
+const legalFrame = document.querySelector('#legal-frame');
+let lastLegalOpener = null;
+
+function closeLegalDialog() {
+  legalDialog.hidden = true;
+  legalFrame.src = 'about:blank';
+  document.body.classList.remove('legal-open');
+  if (lastLegalOpener) lastLegalOpener.focus();
+}
+
+document.querySelectorAll('[data-legal]').forEach((button) => {
+  button.addEventListener('click', () => {
+    lastLegalOpener = button;
+    legalDialogTitle.textContent = button.dataset.title;
+    legalFrame.title = button.dataset.title;
+    legalFrame.src = button.dataset.legal;
+    legalDialog.hidden = false;
+    document.body.classList.add('legal-open');
+    legalDialogClose.focus();
+  });
+});
+
+legalDialogClose.addEventListener('click', closeLegalDialog);
+legalDialogBackdrop.addEventListener('click', closeLegalDialog);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !legalDialog.hidden) closeLegalDialog();
+});
+
 function syncServiceLayout() {
   const isOpen = serviceToggle.getAttribute('aria-expanded') === 'true';
   servicePanel.setAttribute('aria-modal', String(mobileServiceLayout.matches));
