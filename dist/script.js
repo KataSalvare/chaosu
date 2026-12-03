@@ -230,3 +230,92 @@ document.addEventListener('keydown', (event) => {
 });
 mobileServiceLayout.addEventListener('change', syncServiceLayout);
 
+
+const orderDialog = document.querySelector('.order-dialog');
+let orderOpener;
+const gameServices = {
+  '三角洲行动': ['行动护航', '烽火地带陪玩', '地图与撤离教学'],
+  '永劫无间': ['三排上分陪练', '振刀连招教学', '娱乐开黑'],
+  '绝地求生': ['组队吃鸡陪玩', '排位上分陪练', '枪法与战术教学'],
+  '无畏契约': ['排位双排陪练', '特工技巧教学', '娱乐开黑'],
+  'Apex': ['排位组队陪练', '英雄与枪法教学', '娱乐开黑'],
+  '王者荣耀': ['排位上分陪练', '英雄操作教学', '娱乐开黑'],
+  '英雄联盟': ['排位双排陪练', '英雄对线教学', '大乱斗陪玩'],
+  '魔兽世界': ['大秘境组队', '团本陪玩', '职业玩法教学'],
+  '原神': ['世界探索陪玩', '副本联机', '角色配队指导'],
+  '崩坏：星穹铁道': ['日常任务代肝', '模拟宇宙代肝', '角色配队指导'],
+  '绝区零': ['日常委托代肝', '空洞探索代肝', '角色配队指导'],
+};
+function setGameServices(game) {
+  const names = gameServices[game] || ['娱乐陪玩', '排位上分', '新手教学'];
+  const descriptions = ['一起开启游戏', '根据需求安排', '适合想提升体验的玩家'];
+  orderDialog.querySelectorAll('.order-services label').forEach((label, index) => {
+    label.querySelector('input').value = names[index];
+    label.querySelector('b').textContent = names[index];
+    label.querySelector('span small').textContent = descriptions[index];
+  });
+}
+
+document.querySelectorAll('.order-button').forEach((button) => {
+  button.addEventListener('click', () => {
+    orderOpener = button;
+    setGameServices(button.closest('.companion-card').querySelector('.companion-game').textContent.replace('擅长游戏', '').trim());
+    orderDialog.querySelector('.order-person').textContent = button.closest('.companion-card').querySelector('h3').textContent;
+    orderDialog.querySelector('input[name="service"]').checked = true;
+    orderDialog.showModal();
+  });
+});
+orderDialog.querySelector('.order-close').addEventListener('click', () => orderDialog.close());
+orderDialog.addEventListener('click', (event) => { if (event.target === orderDialog) orderDialog.close(); });
+orderDialog.addEventListener('close', () => { if (movingToPayment) { movingToPayment = false; return; } orderOpener?.focus(); });
+
+// Game cards open the same service selector as companion cards.
+document.querySelectorAll('.game-card').forEach((card) => {
+  const openGameOrder = () => {
+    orderOpener = card;
+    setGameServices(card.querySelector('h3').textContent);
+    orderDialog.querySelector('.order-person').textContent = card.querySelector('h3').textContent;
+    orderDialog.querySelector('input[name="service"]').checked = true;
+    orderDialog.showModal();
+  };
+  card.addEventListener('click', openGameOrder);
+  card.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openGameOrder();
+    }
+  });
+});
+
+const paymentDialog = document.querySelector('.payment-dialog');
+const accountInput = document.querySelector('#order-account');
+const countdownText = document.querySelector('.payment-countdown');
+let paymentTimer;
+let movingToPayment = false;
+orderDialog.querySelector('.order-confirm').addEventListener('click', () => {
+  if (!accountInput.value.trim()) {
+    accountInput.setCustomValidity('请输入您的区服和账号名称');
+    accountInput.reportValidity();
+    return;
+  }
+  const selected = orderDialog.querySelector('input[name="service"]:checked');
+  const selectedLabel = selected.closest('label');
+  paymentDialog.querySelector('#payment-account').textContent = accountInput.value.trim();
+  paymentDialog.querySelector('#payment-service').textContent = selected.value;
+  paymentDialog.querySelector('#payment-amount').textContent = selectedLabel.querySelector('strong').textContent.trim();
+  movingToPayment = true;
+  orderDialog.close();
+  paymentDialog.showModal();
+  const deadline = Date.now() + 10 * 60 * 1000;
+  const updateCountdown = () => {
+    const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    countdownText.textContent = seconds ? `剩余支付时间 ${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}` : '支付时间已结束';
+    if (!seconds) clearInterval(paymentTimer);
+  };
+  updateCountdown();
+  paymentTimer = setInterval(updateCountdown, 1000);
+});
+accountInput.addEventListener('input', () => accountInput.setCustomValidity(''));
+paymentDialog.querySelector('.payment-close').addEventListener('click', () => paymentDialog.close());
+paymentDialog.addEventListener('click', (event) => { if (event.target === paymentDialog) paymentDialog.close(); });
+paymentDialog.addEventListener('close', () => { clearInterval(paymentTimer); orderOpener?.focus(); });

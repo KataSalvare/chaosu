@@ -315,3 +315,28 @@ body.legal-open{overflow:hidden}
   .device-home,.device-club{width:clamp(76px,23vw,164px)}
   .device-companions{width:clamp(92px,28vw,190px)}
 }
+
+/* Companion cards and order dialog */
+.companions-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.companion-card{display:flex;flex-direction:column}
+.companion-portrait{width:100%;height:auto;aspect-ratio:1}
+.companion-info{display:flex;flex:1;flex-direction:column;padding:18px}
+.companion-name{flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;margin:0}
+.companion-name h3{font-size:17px}
+.companion-name .companion-tag{padding:2px 7px;background:#343127;color:#ffcf34;font-size:11px;white-space:nowrap}
+.companion-info>p{flex:1;min-height:0;margin:10px 0 16px;font-size:12px}
+.companion-game{font-size:12px}
+.companion-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+.companion-rating{color:var(--yellow);font-size:16px}.companion-rating b{font-size:14px}
+.order-button{border:0;background:var(--yellow);color:var(--ink);font-weight:800;padding:10px 12px;cursor:pointer;white-space:nowrap}.order-button span{margin-left:8px}
+.order-dialog{width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:26px;border:1px solid #555247;background:#171815;color:var(--paper);box-shadow:0 24px 80px #0009}
+.order-dialog::backdrop{background:#080907cc;backdrop-filter:blur(3px)}
+.order-header{display:flex;justify-content:space-between;align-items:start}.order-header h2{font-size:28px;margin:0}.order-kicker{font:10px var(--mono);letter-spacing:.14em;color:var(--orange);margin:0 0 8px}.order-person{color:#aaa89e;margin:4px 0 20px;font-size:13px}.order-close{border:0;background:none;color:var(--paper);font-size:30px;cursor:pointer;line-height:1}
+.order-services{border:0;padding:0;margin:0}.order-services legend{font-size:13px;color:#bbb8ae;margin-bottom:10px}.order-services label{display:flex;align-items:center;gap:12px;border:1px solid #44443d;padding:14px;margin-bottom:8px;cursor:pointer}.order-services label:has(input:checked){border-color:var(--yellow);background:#29271c}.order-services input{accent-color:var(--yellow)}.order-services label>span{flex:1}.order-services b,.order-services small{display:block}.order-services small{font-size:11px;color:#aaa89e;font-weight:400}.order-services strong{color:var(--yellow);white-space:nowrap}.order-services strong small{display:inline}
+.order-payment{display:flex;align-items:center;gap:18px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}.order-payment b{font-size:15px}.order-payment p{margin:5px 0 0;color:#aaa89e;font-size:12px}.demo-qr{width:100px;height:100px;flex:none;display:grid;place-items:center;border:8px solid white;background:repeating-conic-gradient(#161616 0 25%,#fff 0 50%) 0 0/12px 12px}.demo-qr span{background:white;color:#111;font:bold 12px var(--mono);padding:5px}
+@media(max-width:1000px){.companions-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.companions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.companion-card{display:flex}.companion-portrait{height:auto;aspect-ratio:1}.companion-info{padding:13px}.companion-name{flex-wrap:wrap}.companion-info>p{font-size:12px}.order-button{padding:10px 8px;font-size:12px}.order-button span{margin-left:2px}}
+@media(max-width:380px){.companions-grid{grid-template-columns:1fr 1fr}.companion-name h3{font-size:14px}.companion-actions{align-items:flex-start;flex-direction:column}.order-dialog{padding:20px}}
+
+.game-card[role="button"]{cursor:pointer}.game-card[role="button"]:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.order-account{display:block;margin-top:20px;color:#c4c0b5;font-size:13px}.order-account span{display:block;margin-bottom:8px}.order-account input{width:100%;padding:12px;border:1px solid #555247;background:#10110f;color:var(--paper);outline:none}.order-account input:focus{border-color:var(--yellow)}.order-confirm{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 16px;border:0;background:var(--yellow);color:var(--ink);font-weight:800;cursor:pointer}.payment-summary{margin:24px 0 0}.payment-summary div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.payment-summary dt{color:#aaa89e}.payment-summary dd{margin:0;text-align:right;overflow-wrap:anywhere}.payment-summary div:last-child dd{color:var(--yellow);font-weight:800;font-size:18px}.payment-countdown{color:var(--yellow)!important;font-variant-numeric:tabular-nums}
