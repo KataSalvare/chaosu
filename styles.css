@@ -300,6 +300,11 @@ body.legal-open{overflow:hidden}
 .device-companions{z-index:2;transform:translateY(5px)}
 .device-club{z-index:1;opacity:.86;transform:rotate(7deg) translateY(23px)}
 .app-screens-note{position:absolute;right:18px;bottom:9px;z-index:3;color:#aaa79c;font:9px var(--mono);letter-spacing:.02em;text-shadow:0 1px 4px #10110f}
+
+/* Keep the navigation attached to the viewport while the page scrolls. */
+.site-shell{overflow:clip}
+.site-header{position:sticky;top:0;z-index:20;background:rgba(16,17,15,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
 .feature-visual.generated-visual{overflow:hidden;background:#f0e9d9}
 .feature-visual.generated-visual img{display:block;width:100%;height:100%;object-fit:cover}
 .feature-visual.voice-visual,.feature-visual.safe-visual{overflow:hidden;background:#f0e9d9}
@@ -340,3 +345,11 @@ body.legal-open{overflow:hidden}
 
 .game-card[role="button"]{cursor:pointer}.game-card[role="button"]:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 .order-account{display:block;margin-top:20px;color:#c4c0b5;font-size:13px}.order-account span{display:block;margin-bottom:8px}.order-account input{width:100%;padding:12px;border:1px solid #555247;background:#10110f;color:var(--paper);outline:none}.order-account input:focus{border-color:var(--yellow)}.order-confirm{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 16px;border:0;background:var(--yellow);color:var(--ink);font-weight:800;cursor:pointer}.payment-summary{margin:24px 0 0}.payment-summary div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.payment-summary dt{color:#aaa89e}.payment-summary dd{margin:0;text-align:right;overflow-wrap:anywhere}.payment-summary div:last-child dd{color:var(--yellow);font-weight:800;font-size:18px}.payment-countdown{color:var(--yellow)!important;font-variant-numeric:tabular-nums}
+
+.download-dialog{width:min(360px,calc(100% - 32px));padding:30px;border:1px solid #555247;background:#171815;color:var(--paper);text-align:center;box-shadow:0 24px 80px #0009}.download-dialog::backdrop{background:#080907cc;backdrop-filter:blur(3px)}.download-dialog h2{font-size:22px;margin:0 0 20px}.download-dialog img{display:block;width:min(100%,260px);height:auto;margin:auto}.download-dialog p{margin:16px 0 0;color:#aaa89e;font-size:12px}.download-dialog-close{position:absolute;top:14px;right:18px;border:0;background:none;color:var(--paper);font-size:28px;line-height:1;cursor:pointer}
+
+/* Download platform cards */
+.platform-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;border:0}.platform-row{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;aspect-ratio:1;height:auto;min-width:0;padding:24px;border:1px solid var(--line);background:#1a1b17;transition:border-color .25s,background .25s,transform .25s}.platform-row:hover{padding:24px;border-color:var(--yellow);background:#22231d;transform:translateY(-3px)}.platform-logo{display:flex;align-items:center;justify-content:flex-start;flex:1;width:100%}.platform-logo img{display:block;width:auto;max-width:110px;height:auto;max-height:64px;filter:brightness(0) invert(1);opacity:.94}.platform-name{font-family:var(--body);font-size:20px;font-weight:800;letter-spacing:0}.platform-action{display:flex;align-items:center;justify-content:space-between;align-self:stretch;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:#aaa99f}.platform-action b{margin:0;color:var(--yellow);font-size:17px}@media(max-width:700px){.platform-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.platform-row,.platform-row:hover{padding:16px}.platform-logo img{max-width:80px;max-height:48px}.platform-name{font-size:16px}.platform-action{font-size:10px;margin-top:8px;padding-top:8px}}
+
+.platform-logo img{filter:none;opacity:1}
+.platform-row{align-items:center;text-align:center}.platform-logo{justify-content:center}

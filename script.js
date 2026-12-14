@@ -149,10 +149,20 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2500);
 }
 
+const downloadDialog = document.querySelector('.download-dialog');
+document.querySelector('.download-dialog-close').addEventListener('click', () => downloadDialog.close());
+
 document.querySelectorAll('.platform-row').forEach((link) => {
   link.addEventListener('click', (event) => {
     event.preventDefault();
-    showToast(`${link.dataset.platform} 下载地址即将开放，敬请期待。`);
+    if (link.dataset.qr) {
+      const qrImage = downloadDialog.querySelector('img');
+      qrImage.src = link.dataset.qr;
+      qrImage.alt = `${link.dataset.platform}应用下载二维码`;
+      downloadDialog.showModal();
+    } else {
+      showToast(`${link.dataset.platform} 下载地址即将开放，敬请期待。`);
+    }
   });
 });
 
