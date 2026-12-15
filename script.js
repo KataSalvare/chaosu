@@ -167,12 +167,6 @@ document.querySelectorAll('.platform-row').forEach((link) => {
 });
 
 const serviceToggle = document.querySelector('#service-toggle');
-const servicePanel = document.querySelector('#service-panel');
-const serviceClose = document.querySelector('#service-close');
-const serviceBackdrop = document.querySelector('#service-backdrop');
-const serviceFrame = document.querySelector('#service-frame');
-const mobileServiceLayout = window.matchMedia('(max-width: 700px)');
-
 const legalDialog = document.querySelector('#legal-dialog');
 const legalDialogTitle = document.querySelector('#legal-dialog-title');
 const legalDialogClose = document.querySelector('#legal-dialog-close');
@@ -206,40 +200,32 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !legalDialog.hidden) closeLegalDialog();
 });
 
-function syncServiceLayout() {
-  const isOpen = serviceToggle.getAttribute('aria-expanded') === 'true';
-  servicePanel.setAttribute('aria-modal', String(mobileServiceLayout.matches));
-  serviceBackdrop.hidden = !isOpen || !mobileServiceLayout.matches;
-  document.body.classList.toggle('service-open', isOpen && mobileServiceLayout.matches);
+let serviceSdkPromise;
+
+function loadServiceSdk() {
+  if (!serviceSdkPromise) {
+    serviceSdkPromise = import('./assets/vendor/qiyu-web-sdk-1.2.0.js')
+      .then(({ default: YSF }) => YSF.init('ea7438647448ee2ebb1f0ec7e9402c2c', { hidden: 1 }))
+      .catch((error) => {
+        serviceSdkPromise = null;
+        throw error;
+      });
+  }
+  return serviceSdkPromise;
 }
 
-function setServiceOpen(isOpen) {
-  serviceToggle.setAttribute('aria-expanded', String(isOpen));
-  serviceToggle.setAttribute('aria-label', isOpen ? '在线客服已打开' : '打开在线客服');
-  servicePanel.hidden = !isOpen;
-  servicePanel.classList.toggle('is-opening', isOpen);
-
-  if (isOpen && serviceFrame.src === 'about:blank') {
-    serviceFrame.src = serviceFrame.dataset.src;
-  }
-
-  syncServiceLayout();
-  if (isOpen) serviceClose.focus();
-  else serviceToggle.focus();
-}
-
-serviceToggle.addEventListener('click', () => {
-  setServiceOpen(serviceToggle.getAttribute('aria-expanded') !== 'true');
-});
-serviceClose.addEventListener('click', () => setServiceOpen(false));
-serviceBackdrop.addEventListener('click', () => setServiceOpen(false));
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && serviceToggle.getAttribute('aria-expanded') === 'true') {
-    setServiceOpen(false);
+serviceToggle.addEventListener('click', async () => {
+  serviceToggle.disabled = true;
+  try {
+    const ysf = await loadServiceSdk();
+    ysf('open');
+  } catch (error) {
+    console.error('在线客服加载失败', error);
+    showToast('在线客服暂时无法连接，请稍后重试。');
+  } finally {
+    serviceToggle.disabled = false;
   }
 });
-mobileServiceLayout.addEventListener('change', syncServiceLayout);
-
 
 const orderDialog = document.querySelector('.order-dialog');
 let orderOpener;
