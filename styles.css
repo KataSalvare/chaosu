@@ -353,3 +353,7 @@ body.legal-open{overflow:hidden}
 
 .platform-logo img{filter:none;opacity:1}
 .platform-row{align-items:center;text-align:center}.platform-logo{justify-content:center}
+
+/* Keep the customer-service window anchored to the site launcher. */
+#YSF-PANEL-INFO.ysf-chat-layeropen{width:min(480px,calc(100vw - 32px))!important;height:min(700px,calc(100dvh - 32px))!important;right:max(calc((100vw - 1320px)/2 + 24px),24px)!important;bottom:96px!important;max-height:calc(100dvh - 112px)!important}
+@media(max-width:700px){#YSF-PANEL-INFO.ysf-chat-layeropen{width:calc(100vw - 32px)!important;height:min(700px,calc(100dvh - 32px))!important;right:16px!important;bottom:max(96px,calc(80px + env(safe-area-inset-bottom)))!important;max-height:calc(100dvh - 112px)!important}}

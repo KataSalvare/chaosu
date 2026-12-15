@@ -201,6 +201,21 @@ document.addEventListener('keydown', (event) => {
 });
 
 let serviceSdkPromise;
+let servicePanelObserver;
+
+function watchServicePanel() {
+  const panel = document.querySelector('#YSF-PANEL-INFO');
+  if (!panel || servicePanelObserver) return;
+  const sync = () => {
+    const isOpen = panel.dataset.switch === '1';
+    serviceToggle.hidden = isOpen;
+    serviceToggle.setAttribute('aria-expanded', String(isOpen));
+  };
+  servicePanelObserver = new MutationObserver(sync);
+  servicePanelObserver.observe(panel, { attributes: true, attributeFilter: ['data-switch', 'class', 'style'] });
+  sync();
+}
+
 
 function loadServiceSdk() {
   if (!serviceSdkPromise) {
@@ -219,6 +234,7 @@ serviceToggle.addEventListener('click', async () => {
   try {
     const ysf = await loadServiceSdk();
     ysf('open');
+    watchServicePanel();
   } catch (error) {
     console.error('在线客服加载失败', error);
     showToast('在线客服暂时无法连接，请稍后重试。');
