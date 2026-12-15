@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=2" />
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="styles.css?v=5" />
+    <script src="script.js?v=7" defer></script>
   </head>
   <body>
     <div class="site-shell">
@@ -238,6 +238,11 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 12h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 1-2Zm16 0h-2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-1-2ZM18 19a4 4 0 0 1-4 3h-2" /></svg>
       <span>在线客服</span>
     </button>
+    <div class="service-backdrop" id="service-backdrop" hidden></div>
+    <section class="service-panel" id="service-panel" role="dialog" aria-modal="true" aria-labelledby="service-title" hidden>
+      <header class="service-panel-header"><h2 id="service-title">在线客服</h2><button class="service-close" id="service-close" type="button" aria-label="关闭在线客服">×</button></header>
+      <div class="service-frame-wrap"><iframe id="service-frame" title="超速电竞在线客服" src="about:blank" data-src="https://hncswlkjyxgsqg.qiyukf.com/client?k=ea7438647448ee2ebb1f0ec7e9402c2c&amp;wp=1" allow="microphone; camera" loading="lazy"></iframe></div>
+    </section>
     </div>
   </body>
 </html>

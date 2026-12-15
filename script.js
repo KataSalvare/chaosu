@@ -202,20 +202,41 @@ document.addEventListener('keydown', (event) => {
 
 let serviceSdkPromise;
 let servicePanelObserver;
+let serviceOpenTimer;
+const serviceLabel = serviceToggle.querySelector('span');
 
-function watchServicePanel() {
-  const panel = document.querySelector('#YSF-PANEL-INFO');
-  if (!panel || servicePanelObserver) return;
-  const sync = () => {
-    const isOpen = panel.dataset.switch === '1';
-    serviceToggle.hidden = isOpen;
-    serviceToggle.setAttribute('aria-expanded', String(isOpen));
-  };
-  servicePanelObserver = new MutationObserver(sync);
-  servicePanelObserver.observe(panel, { attributes: true, attributeFilter: ['data-switch', 'class', 'style'] });
-  sync();
+function setServiceLoading(loading) {
+  serviceToggle.disabled = loading;
+  serviceLabel.textContent = loading ? '正在连接…' : '在线客服';
+  serviceToggle.setAttribute('aria-busy', String(loading));
 }
 
+function watchServicePanel() {
+  const panel = document.querySelector('#YSF-PANEL-INFO, #YSF-PANEL-CORPINFO, #YSF-PANEL-MOBILE');
+  if (!panel) return;
+  if (panel.id === 'YSF-PANEL-MOBILE' && !panel.querySelector('.service-mobile-close')) {
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'service-mobile-close';
+    close.setAttribute('aria-label', '关闭在线客服');
+    close.textContent = '关闭 ×';
+    // The SDK handles clicks on the mobile backdrop to close its panel.
+    panel.appendChild(close);
+  }
+  if (servicePanelObserver) servicePanelObserver.disconnect();
+  const sync = () => {
+    const isOpen = panel.dataset.switch === '1' && panel.classList.contains('ysf-chat-layeropen');
+    serviceToggle.hidden = isOpen;
+    serviceToggle.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+      clearTimeout(serviceOpenTimer);
+      setServiceLoading(false);
+    }
+  };
+  servicePanelObserver = new MutationObserver(sync);
+  servicePanelObserver.observe(panel, { attributes: true, attributeFilter: ['data-switch', 'class'] });
+  sync();
+}
 
 function loadServiceSdk() {
   if (!serviceSdkPromise) {
@@ -229,17 +250,54 @@ function loadServiceSdk() {
   return serviceSdkPromise;
 }
 
+const isMobileDevice = /iPhone|iPad|iPod|iOS|Android|OpenHarmony/i.test(navigator.userAgent) && !(/OpenHarmony/i.test(navigator.userAgent) && /\bPC\b/i.test(navigator.userAgent));
+const useMobileService = () => isMobileDevice || window.matchMedia('(max-width: 700px)').matches;
+const mobileServicePanel = document.querySelector('#service-panel');
+const mobileServiceBackdrop = document.querySelector('#service-backdrop');
+const mobileServiceFrame = document.querySelector('#service-frame');
+function closeMobileService() {
+  mobileServicePanel.hidden = true;
+  mobileServiceBackdrop.hidden = true;
+  document.body.classList.remove('service-open', 'service-narrow-desktop');
+  serviceToggle.hidden = false;
+  serviceToggle.setAttribute('aria-expanded', 'false');
+  serviceToggle.focus();
+}
+document.querySelector('#service-close').addEventListener('click', closeMobileService);
+mobileServiceBackdrop.addEventListener('click', closeMobileService);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !mobileServicePanel.hidden) closeMobileService();
+});
+
+// Start loading ahead of the first click; retry on demand if initialization fails.
+if (!useMobileService()) loadServiceSdk().catch(() => {});
+
 serviceToggle.addEventListener('click', async () => {
-  serviceToggle.disabled = true;
+  if (useMobileService()) {
+    if (mobileServiceFrame.getAttribute('src') === 'about:blank') mobileServiceFrame.src = mobileServiceFrame.dataset.src;
+    mobileServicePanel.hidden = false;
+    mobileServiceBackdrop.hidden = false;
+    document.body.classList.add('service-open');
+    document.body.classList.toggle('service-narrow-desktop', !isMobileDevice);
+    serviceToggle.hidden = true;
+    serviceToggle.setAttribute('aria-expanded', 'true');
+    document.querySelector('#service-close').focus();
+    return;
+  }
+  setServiceLoading(true);
   try {
     const ysf = await loadServiceSdk();
-    ysf('open');
     watchServicePanel();
+    serviceOpenTimer = window.setTimeout(() => {
+      setServiceLoading(false);
+      showToast('在线客服连接较慢，请稍后重试。');
+    }, 20000);
+    ysf('open', {}, 'layer');
   } catch (error) {
+    clearTimeout(serviceOpenTimer);
+    setServiceLoading(false);
     console.error('在线客服加载失败', error);
     showToast('在线客服暂时无法连接，请稍后重试。');
-  } finally {
-    serviceToggle.disabled = false;
   }
 });
 

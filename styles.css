@@ -357,3 +357,8 @@ body.legal-open{overflow:hidden}
 /* Keep the customer-service window anchored to the site launcher. */
 #YSF-PANEL-INFO.ysf-chat-layeropen{width:min(480px,calc(100vw - 32px))!important;height:min(700px,calc(100dvh - 32px))!important;right:max(calc((100vw - 1320px)/2 + 24px),24px)!important;bottom:96px!important;max-height:calc(100dvh - 112px)!important}
 @media(max-width:700px){#YSF-PANEL-INFO.ysf-chat-layeropen{width:calc(100vw - 32px)!important;height:min(700px,calc(100dvh - 32px))!important;right:16px!important;bottom:max(96px,calc(80px + env(safe-area-inset-bottom)))!important;max-height:calc(100dvh - 112px)!important}}
+
+.service-toggle:disabled{cursor:wait;opacity:.8}.service-mobile-close{position:absolute;z-index:10000;top:max(12px,env(safe-area-inset-top));right:16px;border:1px solid #ffffff80;border-radius:999px;background:#1b1c17;color:#fff;padding:8px 15px;font-size:14px;cursor:pointer}
+
+@media(max-width:700px){.service-narrow-desktop .service-frame-wrap{overflow:hidden}.service-narrow-desktop .service-frame-wrap iframe{height:calc(100% + 48px);transform:translateY(-48px)}}
+@media(max-width:700px){.service-toggle{width:50px;height:50px;padding:0;justify-content:center}.service-toggle span{display:none}}
