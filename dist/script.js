@@ -149,20 +149,24 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2500);
 }
 
+const downloadDialog = document.querySelector('.download-dialog');
+document.querySelector('.download-dialog-close').addEventListener('click', () => downloadDialog.close());
+
 document.querySelectorAll('.platform-row').forEach((link) => {
   link.addEventListener('click', (event) => {
     event.preventDefault();
-    showToast(`${link.dataset.platform} 下载地址即将开放，敬请期待。`);
+    if (link.dataset.qr) {
+      const qrImage = downloadDialog.querySelector('img');
+      qrImage.src = link.dataset.qr;
+      qrImage.alt = `${link.dataset.platform}应用下载二维码`;
+      downloadDialog.showModal();
+    } else {
+      showToast(`${link.dataset.platform} 下载地址即将开放，敬请期待。`);
+    }
   });
 });
 
 const serviceToggle = document.querySelector('#service-toggle');
-const servicePanel = document.querySelector('#service-panel');
-const serviceClose = document.querySelector('#service-close');
-const serviceBackdrop = document.querySelector('#service-backdrop');
-const serviceFrame = document.querySelector('#service-frame');
-const mobileServiceLayout = window.matchMedia('(max-width: 700px)');
-
 const legalDialog = document.querySelector('#legal-dialog');
 const legalDialogTitle = document.querySelector('#legal-dialog-title');
 const legalDialogClose = document.querySelector('#legal-dialog-close');
@@ -196,40 +200,106 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !legalDialog.hidden) closeLegalDialog();
 });
 
-function syncServiceLayout() {
-  const isOpen = serviceToggle.getAttribute('aria-expanded') === 'true';
-  servicePanel.setAttribute('aria-modal', String(mobileServiceLayout.matches));
-  serviceBackdrop.hidden = !isOpen || !mobileServiceLayout.matches;
-  document.body.classList.toggle('service-open', isOpen && mobileServiceLayout.matches);
+let serviceSdkPromise;
+let servicePanelObserver;
+let serviceOpenTimer;
+const serviceLabel = serviceToggle.querySelector('span');
+
+function setServiceLoading(loading) {
+  serviceToggle.disabled = loading;
+  serviceLabel.textContent = loading ? '正在连接…' : '在线客服';
+  serviceToggle.setAttribute('aria-busy', String(loading));
 }
 
-function setServiceOpen(isOpen) {
-  serviceToggle.setAttribute('aria-expanded', String(isOpen));
-  serviceToggle.setAttribute('aria-label', isOpen ? '在线客服已打开' : '打开在线客服');
-  servicePanel.hidden = !isOpen;
-  servicePanel.classList.toggle('is-opening', isOpen);
-
-  if (isOpen && serviceFrame.src === 'about:blank') {
-    serviceFrame.src = serviceFrame.dataset.src;
+function watchServicePanel() {
+  const panel = document.querySelector('#YSF-PANEL-INFO, #YSF-PANEL-CORPINFO, #YSF-PANEL-MOBILE');
+  if (!panel) return;
+  if (panel.id === 'YSF-PANEL-MOBILE' && !panel.querySelector('.service-mobile-close')) {
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'service-mobile-close';
+    close.setAttribute('aria-label', '关闭在线客服');
+    close.textContent = '关闭 ×';
+    // The SDK handles clicks on the mobile backdrop to close its panel.
+    panel.appendChild(close);
   }
-
-  syncServiceLayout();
-  if (isOpen) serviceClose.focus();
-  else serviceToggle.focus();
+  if (servicePanelObserver) servicePanelObserver.disconnect();
+  const sync = () => {
+    const isOpen = panel.dataset.switch === '1' && panel.classList.contains('ysf-chat-layeropen');
+    serviceToggle.hidden = isOpen;
+    serviceToggle.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+      clearTimeout(serviceOpenTimer);
+      setServiceLoading(false);
+    }
+  };
+  servicePanelObserver = new MutationObserver(sync);
+  servicePanelObserver.observe(panel, { attributes: true, attributeFilter: ['data-switch', 'class'] });
+  sync();
 }
 
-serviceToggle.addEventListener('click', () => {
-  setServiceOpen(serviceToggle.getAttribute('aria-expanded') !== 'true');
-});
-serviceClose.addEventListener('click', () => setServiceOpen(false));
-serviceBackdrop.addEventListener('click', () => setServiceOpen(false));
+function loadServiceSdk() {
+  if (!serviceSdkPromise) {
+    serviceSdkPromise = import('./assets/vendor/qiyu-web-sdk-1.2.0.js?v=fac2f17fb6b7')
+      .then(({ default: YSF }) => YSF.init('ea7438647448ee2ebb1f0ec7e9402c2c', { hidden: 1 }))
+      .catch((error) => {
+        serviceSdkPromise = null;
+        throw error;
+      });
+  }
+  return serviceSdkPromise;
+}
+
+const isMobileDevice = /iPhone|iPad|iPod|iOS|Android|OpenHarmony/i.test(navigator.userAgent) && !(/OpenHarmony/i.test(navigator.userAgent) && /\bPC\b/i.test(navigator.userAgent));
+const useMobileService = () => isMobileDevice || window.matchMedia('(max-width: 700px)').matches;
+const mobileServicePanel = document.querySelector('#service-panel');
+const mobileServiceBackdrop = document.querySelector('#service-backdrop');
+const mobileServiceFrame = document.querySelector('#service-frame');
+function closeMobileService() {
+  mobileServicePanel.hidden = true;
+  mobileServiceBackdrop.hidden = true;
+  document.body.classList.remove('service-open', 'service-narrow-desktop');
+  serviceToggle.hidden = false;
+  serviceToggle.setAttribute('aria-expanded', 'false');
+  serviceToggle.focus();
+}
+document.querySelector('#service-close').addEventListener('click', closeMobileService);
+mobileServiceBackdrop.addEventListener('click', closeMobileService);
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && serviceToggle.getAttribute('aria-expanded') === 'true') {
-    setServiceOpen(false);
+  if (event.key === 'Escape' && !mobileServicePanel.hidden) closeMobileService();
+});
+
+// Start loading ahead of the first click; retry on demand if initialization fails.
+if (!useMobileService()) loadServiceSdk().catch(() => {});
+
+serviceToggle.addEventListener('click', async () => {
+  if (useMobileService()) {
+    if (mobileServiceFrame.getAttribute('src') === 'about:blank') mobileServiceFrame.src = mobileServiceFrame.dataset.src;
+    mobileServicePanel.hidden = false;
+    mobileServiceBackdrop.hidden = false;
+    document.body.classList.add('service-open');
+    document.body.classList.toggle('service-narrow-desktop', !isMobileDevice);
+    serviceToggle.hidden = true;
+    serviceToggle.setAttribute('aria-expanded', 'true');
+    document.querySelector('#service-close').focus();
+    return;
+  }
+  setServiceLoading(true);
+  try {
+    const ysf = await loadServiceSdk();
+    watchServicePanel();
+    serviceOpenTimer = window.setTimeout(() => {
+      setServiceLoading(false);
+      showToast('在线客服连接较慢，请稍后重试。');
+    }, 20000);
+    ysf('open', {}, 'layer');
+  } catch (error) {
+    clearTimeout(serviceOpenTimer);
+    setServiceLoading(false);
+    console.error('在线客服加载失败', error);
+    showToast('在线客服暂时无法连接，请稍后重试。');
   }
 });
-mobileServiceLayout.addEventListener('change', syncServiceLayout);
-
 
 const orderDialog = document.querySelector('.order-dialog');
 let orderOpener;
