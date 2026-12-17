@@ -6,6 +6,17 @@ const formSuccess = document.querySelector('#form-success');
 const toast = document.querySelector('#download-toast');
 let toastTimer;
 
+const backTop = document.querySelector('.back-top');
+const syncBackTop = () => {
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const threshold = Math.min(window.innerHeight, maxScroll * 0.8);
+  backTop.hidden = window.scrollY <= 0 || window.scrollY < threshold;
+};
+window.addEventListener('scroll', syncBackTop, { passive: true });
+window.addEventListener('resize', syncBackTop);
+backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+syncBackTop();
+
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 if (!motionPreference.matches && 'IntersectionObserver' in window) {
   const revealGroups = [
@@ -120,7 +131,7 @@ typeButtons.forEach((button) => {
   button.addEventListener('click', () => setApplicationType(button.dataset.type));
 });
 
-applicationForm.addEventListener('submit', (event) => {
+applicationForm?.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!applicationForm.reportValidity()) return;
   applicationForm.querySelectorAll('.form-grid, .form-bottom, .form-heading, input[type="hidden"]').forEach((element) => {
@@ -131,7 +142,7 @@ applicationForm.addEventListener('submit', (event) => {
   requestAnimationFrame(() => formSuccess.classList.add('is-entering'));
 });
 
-document.querySelector('#submit-another').addEventListener('click', () => {
+document.querySelector('#submit-another')?.addEventListener('click', () => {
   applicationForm.reset();
   setApplicationType('companion');
   applicationForm.querySelectorAll('.form-grid, .form-bottom, .form-heading, input[type="hidden"]').forEach((element) => {
@@ -152,7 +163,7 @@ function showToast(message) {
 const downloadDialog = document.querySelector('.download-dialog');
 document.querySelector('.download-dialog-close').addEventListener('click', () => downloadDialog.close());
 
-document.querySelectorAll('.platform-row').forEach((link) => {
+document.querySelectorAll('.platform-row[href="#download"]').forEach((link) => {
   link.addEventListener('click', (event) => {
     event.preventDefault();
     if (link.dataset.qr) {

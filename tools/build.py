@@ -31,10 +31,11 @@ for name in ('styles.css', 'script.js'):
         text = replace_url(text, path, digest)
     (OUT / name).write_text(text, encoding='utf-8')
 
-html = (ROOT / 'index.html').read_text(encoding='utf-8')
-for path, digest in assets.items():
-    html = replace_url(html, path, digest)
-for name in ('styles.css', 'script.js'):
-    html = replace_url(html, name, version((OUT / name).read_bytes()))
-(OUT / 'index.html').write_text(html, encoding='utf-8')
+for page in ('index.html', 'join.html', 'games.html', 'companions.html', 'reviews.html', 'experience.html'):
+    html = (ROOT / page).read_text(encoding='utf-8')
+    for path, digest in assets.items():
+        html = replace_url(html, path, digest)
+    for name in ('styles.css', 'script.js'):
+        html = replace_url(html, name, version((OUT / name).read_bytes()))
+    (OUT / page).write_text(html, encoding='utf-8')
 print('Built dist with content-versioned assets.')
